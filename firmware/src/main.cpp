@@ -680,6 +680,29 @@ void setup() {
     pinMode(PIN_AI_CHAT_SW, INPUT_PULLUP);
 #endif
 
+#ifdef LOCAL_ONLY_MODE
+    // ── Local-only mode: display cached image, no WiFi needed ──
+    Serial.println("[LOCAL] Local-only mode, loading from cache...");
+    if (cacheLoad(imgBuf, IMG_BUF_LEN)) {
+        Serial.println("[LOCAL] Cache loaded, displaying...");
+        ledFeedback("success");
+        smartDisplay(imgBuf);
+        Serial.println("[LOCAL] Display done, entering deep sleep");
+        ledFeedback("off");
+        enterDeepSleep(60);
+        return;
+    }
+    // No cache found — show a static built-in screen
+    Serial.println("[LOCAL] No cache found, showing placeholder");
+    memset(imgBuf, 0xFF, IMG_BUF_LEN);
+    drawText("INK SIGHT", (W - textWidth(9, 3)) / 2, H / 2 - 20, 3);
+    drawText("LOCAL MODE", (W - textWidth(10, 2)) / 2, H / 2 + 20, 2);
+    epdDisplay(imgBuf);
+    ledFeedback("success");
+    // Keep awake so user can flash new cache via USB
+    while (true) { delay(1000); }
+#endif
+
     loadConfig();
 
     bool forcePortal = false;
