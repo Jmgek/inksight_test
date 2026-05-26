@@ -15,4 +15,8 @@ bool cacheLoad(uint8_t *buf, int len);
 // Check if cache file exists
 bool cacheExists();
 
+// Receive raw image from USB Serial and save to cache
+// Returns true when a complete image was received and saved
+bool cacheReceiveFromSerial(uint8_t *buf, int len);
+
 #endif

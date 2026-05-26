@@ -692,15 +692,18 @@ void setup() {
         enterDeepSleep(60);
         return;
     }
-    // No cache found — show a static built-in screen
+    // No cache found — show a static built-in screen and wait for USB upload
     Serial.println("[LOCAL] No cache found, showing placeholder");
     memset(imgBuf, 0xFF, IMG_BUF_LEN);
     drawText("INK SIGHT", (W - textWidth(9, 3)) / 2, H / 2 - 20, 3);
     drawText("LOCAL MODE", (W - textWidth(10, 2)) / 2, H / 2 + 20, 2);
     epdDisplay(imgBuf);
     ledFeedback("success");
-    // Keep awake so user can flash new cache via USB
-    while (true) { delay(1000); }
+    // Wait for image upload via USB Serial, then reboot
+    while (true) {
+        cacheReceiveFromSerial(imgBuf, IMG_BUF_LEN);
+        delay(1000);
+    }
 #endif
 
     loadConfig();
